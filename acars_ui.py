@@ -200,10 +200,10 @@ input[type="date"] { appearance:none; -webkit-appearance:none; }
         <a href="/?day={{ current }}" class="reset">✖ Reset</a>
     </form>
     <a href="/raw?day={{ current }}" class="btn">📄 Raw Data</a>
+    <button id="snd-btn" onclick="toggleSound()" style="border-color:#555;color:#555;">🔔 Sound</button>
     {% if current != today %}
     <a href="/" class="btn" style="color:#00ff99;">🟢 LIVE</a>
     {% endif %}
-    <button id="snd-btn" onclick="toggleSound()" style="border-color:#555;color:#555;">🔔 Sound</button>
     <a href="https://github.com/anthonyborriello/acars-pi-dashboard"
        class="btn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div>
