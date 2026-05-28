@@ -391,7 +391,7 @@ Only one instance of `acars_logger.py` can run at a time — acarsdec will fail 
 
 ### v1.3
 - feat: improved message formatting — optimized the detail panel to preserve the original structure of ACARS messages, ensuring that well-formatted data (like WDR and flight plans) remains perfectly aligned.
-- feat: ACARS bell notification — added explicit support for the "BELL" indicator, highlighting high-priority alerts within the message body.
+- feat: ACARS bell notification — added explicit support for the "BELL" indicator, highlighting high-priority alerts within the message body: also added SOH (Start of Heading).
 - fix: dynamic wrapping — implemented smart CSS wrapping to handle long technical data dumps without breaking the UI layout, while allowing the box to scale naturally with the message content.
 
 ### v1.2
