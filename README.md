@@ -369,7 +369,7 @@ Key decisions:
 Visit [airframes.io](https://app.airframes.io/about) to find which frequencies are most active in your region before configuring `FREQ`.
 
 **Antenna matters more than gain:**
-A proper VHF antenna (like the Diamond SRH789) will outperform a telescopic whip with maximum gain. Avoid cranking RTL-SDR gain to maximum — it often increases noise more than signal.
+A proper VHF antenna (even a simple dipole) will outperform a telescopic whip with maximum gain. Avoid cranking RTL-SDR gain to maximum — it often increases noise more than signal.
 
 **SD card longevity:**
 WAL mode already helps by batching writes. For even better SD card protection, consider mounting `acars_logs` on a USB drive instead of the SD card root filesystem.
