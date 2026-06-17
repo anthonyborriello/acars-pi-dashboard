@@ -163,7 +163,7 @@ python3 acars_ui.py
 Then open your browser at:
 
 ```
-http://<your-pi-ip>:5000
+http://<your-pi-ip>:5050
 ```
 
 ---
