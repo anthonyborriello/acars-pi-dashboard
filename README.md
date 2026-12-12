@@ -87,31 +87,50 @@ cd
 
 ### acarsdec (f00b4r0 fork)
 
-This project uses the actively maintained fork by [f00b4r0](https://github.com/f00b4r0/acarsdec), which features automatic library autodetection, optimized Raspberry Pi builds, and is actively maintained.
+This project uses the actively maintained fork by [f00b4r0](https://github.com/f00b4r0/acarsdec), which features automatic library autodetection and optimized Raspberry Pi builds.
 
-Install the required dependencies, clone and build: (Use the cmake flag that matches your Raspberry Pi model)
+Install the dependencies and clone the repository:
 
 ```bash
-sudo apt install librtlsdr-dev libcjson-dev
+sudo apt install -y librtlsdr-dev libcjson-dev
 git clone https://github.com/f00b4r0/acarsdec.git
 cd acarsdec && mkdir build && cd build
-cmake .. -DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4"
+```
+
+Check which OS architecture you are running:
+
+```bash
+uname -m
+```
+
+- `armv7l` → 32-bit OS: use the flag for your Pi model from the table below
+- `aarch64` → 64-bit OS: use `-march=native` (the `-mfpu` flags are not supported on 64-bit ARM)
+
+| Model (32-bit OS) | Flag |
+|---|---|
+| Pi 2B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4"` |
+| Pi 3B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a53 -mfpu=neon-fp-armv8"` |
+| Pi 4B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a72 -mfpu=neon-fp-armv8"` |
+| **64-bit OS / other Linux** | `-DCMAKE_C_FLAGS="-march=native"` |
+
+Then configure, build and install (example for a 64-bit OS):
+
+```bash
+cmake .. -DCMAKE_C_FLAGS="-march=native"
 make && sudo make install
 cd
 ```
 
-| Model | Flag |
-|-------|------|
-| Pi 2B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a7 -mfpu=neon-vfpv4"` |
-| Pi 3B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a53 -mfpu=neon-fp-armv8"` |
-| Pi 4B | `-DCMAKE_C_FLAGS="-mcpu=cortex-a72 -mfpu=neon-fp-armv8"` |
-| Other Linux | `-DCMAKE_C_FLAGS="-march=native"` |
+If `-march=native` fails, run plain `cmake ..` for a generic build: slightly slower but fully working.
 
-Verify the installation:
+Check the cmake summary: `rtlsdr`, `cjson` and `libacars` must be enabled. Then verify:
 
 ```bash
-acarsdec --help
+acarsdec -V
+acarsdec --help | grep skip-reassembly
 ```
+
+If the second command prints a line, acarsdec was built with libacars.
 
 ---
 
