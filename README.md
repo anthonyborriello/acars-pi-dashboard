@@ -20,7 +20,7 @@ No Docker. No Node.js. No message brokers. No configuration files. Just two Pyth
 - `acars_logger.py` — captures JSON output from `acarsdec` and stores every message in a per-day SQLite database with WAL mode for safe concurrent access
 - `acars_ui.py` — serves a real-time web dashboard via Flask, polling for new messages every 5 seconds with zero page reloads
 
-Tested on **Raspberry Pi 2B** with **Debian Trixie**, but runs on any modern Linux system.
+Tested on **Raspberry Pi 2B** (32-bit) and on a **64-bit (arm64) Raspberry Pi**, both with **Debian Trixie**, but runs on any modern Linux system.
 
 ---
 
@@ -40,7 +40,7 @@ Tested on **Raspberry Pi 2B** with **Debian Trixie**, but runs on any modern Lin
 - **Color-coded rows** — ADS-C telemetry in blue, complete messages in white, errors in red, SQ squitter dimmed
 - **Expandable detail panel** — click any row to reveal full decoded data: signal level, noise floor, and all raw fields not shown in the main table
 - **ADS-C telemetry extraction** — latitude, longitude, altitude, ground speed, track, vertical speed decoded from ARINC-622 / libacars data
-- **Per-day SQLite databases** — automatic local time midnight rotation, historical day browsing via calendar
+- **Per-day SQLite databases** — automatic local-time midnight rotation, historical day browsing via calendar
 - **Filtering** — filter by tail number, flight number, label type, and message status
 - **SQ squitter toggle** — show/hide squitter messages on demand
 - **Audio alerts** — optional sound notifications for new messages and squitter (Web Audio API, no dependencies)
@@ -57,11 +57,11 @@ Tested with:
 
 | Component | Model |
 |-----------|-------|
-| SBC | Raspberry Pi 2B |
+| SBC | Raspberry Pi 2B, Raspberry Pi (64-bit OS) |
 | SDR Dongle | NooElec NESDR (RTL2832U) |
 | Antenna | Diamond SRH789 |
 
-Any RTL-SDR compatible dongle will work. For best results use a VHF antenna tuned for the 129–131 MHz airband.
+Any RTL-SDR compatible dongle will work. For best results use a VHF antenna tuned for the 129–132 MHz airband.
 
 ---
 
@@ -73,9 +73,9 @@ Any RTL-SDR compatible dongle will work. For best results use a VHF antenna tune
 sudo apt install -y git python3-flask rtl-sdr
 ```
 
-### libacars 
+### libacars
 
-libacars enables full ADS-C and CPDLC decoding. Install it **before** compiling acarsdec.
+libacars enables full ADS-C and CPDLC decoding. Install it **before** compiling acarsdec: acarsdec autodetects it at build time, and if it is missing, ADS-C and CPDLC messages are simply not decoded.
 
 ```bash
 sudo apt install -y cmake build-essential pkg-config zlib1g-dev libxml2-dev libjansson-dev
@@ -84,6 +84,16 @@ cd libacars && mkdir build && cd build
 cmake .. && make && sudo make install && sudo ldconfig
 cd
 ```
+
+After `cmake ..`, check the configuration summary: `zlib`, `libxml2` and `jansson` should all show `enabled: TRUE`. If one shows `FALSE`, install the matching `-dev` package and run cmake again from a clean `build` directory.
+
+Verify the installation:
+
+```bash
+pkg-config --modversion libacars-2
+```
+
+If it prints a version number, libacars is installed correctly.
 
 ### acarsdec (f00b4r0 fork)
 
@@ -323,7 +333,7 @@ Each day generates a file: `acars_YYYY_MM_DD.db`
 
 The `.db-wal` and `.db-shm` files are part of SQLite's **Write-Ahead Logging** mechanism. They allow the logger to write and the UI to read simultaneously without locking conflicts. They are safe and expected — do not delete them while the logger is running.
 
-Databases rotate automatically at **UTC midnight**.
+Databases rotate automatically at **local midnight**. Message timestamps are stored and displayed in UTC.
 
 ### Schema
 
@@ -366,7 +376,7 @@ Key decisions:
 - **Single poll endpoint** — `/api/new` returns both new messages and updated stats in one HTTP call, halving network overhead vs. a separate `/api/stats`
 - **Server-side enrichment** — CSS classes, status strings, and telemetry are computed once in Python (`enrich()`), never duplicated in JavaScript
 - **No build step** — pure HTML/CSS/JS served inline via Flask's `render_template_string`; no npm, no webpack, no transpilation
-- **UTC timestamps everywhere** — databases rotate at local midnight; timestamps stored and displayed in UTC
+- **UTC timestamps everywhere** — databases rotate at local midnight; timestamps are stored and displayed in UTC
 
 ---
 
@@ -374,7 +384,8 @@ Key decisions:
 
 | System | Status |
 |--------|--------|
-| Raspberry Pi 2B + Debian Trixie | ✅ Tested |
+| Raspberry Pi 2B + Debian Trixie (32-bit) | ✅ Tested |
+| Raspberry Pi + Debian Trixie (64-bit, arm64) | ✅ Tested |
 | Raspberry Pi OS (Bookworm) | ✅ Expected to work |
 | Ubuntu 22.04 / 24.04 | ✅ Expected to work |
 | Any modern Linux + Python 3.8+ | ✅ Should work |
@@ -399,9 +410,13 @@ Use the day dropdown in the top-left of the dashboard to browse historical datab
 **Multiple instances:**
 Only one instance of `acars_logger.py` can run at a time — acarsdec will fail to open the dongle if another instance is already using it. If the logger exits immediately, check for stale processes with `ps aux | grep acarsdec`.
 
+**ACARS and VDL2 together:**
+A single RTL-SDR cannot receive ACARS (~131 MHz) and VDL2 (~137 MHz) at the same time: the two bands are too far apart for the dongle's ~2 MHz bandwidth. You need one dongle per decoder. libacars is shared, so it only needs to be installed once.
+
 ---
 
 ## Changelog
+
 ### v1.4
 - feat: Tail number can be clicked to view the airplane position on a map.
 - feat: Added a Live button while browsing historical data to quickly return to the live page
@@ -432,7 +447,7 @@ Pull requests are welcome. If you test on a new platform or hardware combination
 
 - [acarsdec](https://github.com/f00b4r0/acarsdec) fork by Thibaut Varène (f00b4r0) — actively maintained decoder, recommended
 - [acarsdec](https://github.com/TLeconte/acarsdec) original by Thierry Leconte — the decoder that started it all
-- [libacars](https://github.com/szpajder/libacars) by Tomasz Duda — ADS-C / CPDLC decoding library
+- [libacars](https://github.com/szpajder/libacars) by Tomasz Lemiech — ADS-C / CPDLC decoding library
 - [airframes.io](https://app.airframes.io) — community ACARS message reference
 
 ---
