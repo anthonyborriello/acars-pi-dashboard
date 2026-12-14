@@ -128,7 +128,6 @@ Then configure, build and install (example for a 64-bit OS):
 ```bash
 cmake .. -DCMAKE_C_FLAGS="-march=native"
 make && sudo make install
-cd
 ```
 
 If `-march=native` fails, run plain `cmake ..` for a generic build: slightly slower but fully working.
@@ -147,6 +146,7 @@ If the second command prints a line, acarsdec was built with libacars.
 ## Installation
 
 ```bash
+cd
 git clone https://github.com/anthonyborriello/acars-pi-dashboard.git
 cd acars-pi-dashboard
 ```
