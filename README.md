@@ -145,6 +145,8 @@ If the second command prints a line, acarsdec was built with libacars.
 
 ## Installation
 
+Return to your home directory and clone the dashboard:
+
 ```bash
 cd
 git clone https://github.com/anthonyborriello/acars-pi-dashboard.git
